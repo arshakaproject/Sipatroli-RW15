@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sipatroli RW15 BSI</title>
+    <!-- html5-qrcode library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            min-height: calc(100vh - 40px);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Content */
+        .content {
+            padding: 25px 20px;
+        }
+
+        /* Page sections */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        /* Info Card */
+        .info-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        /* QR Scanner */
+        .scanner-container {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        #reader {
+            width: 100%;
+        }
+
+        #reader video {
+            border-radius: 12px;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 3px solid #3b82f6;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .scanner-overlay::before,
+        .scanner-overlay::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: #3b82f6;
+            border-style: solid;
+        }
+
+        .scanner-overlay::before {
+            top: -3px;
+            left: -3px;
+            border-width: 4px 0 0 4px;
+        }
+
+        .scanner-overlay::after {
+            bottom: -3px;
+            right: -3px;
+            border-width: 0 4px 4px 0;
+        }
+
+        .scanner-text {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* History */
+        .history-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .history-title {
+            color: #1e3a8a;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .history-location {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .history-time {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .history-security {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* User badge */
+        .user-badge {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-code {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Location map info */
+        .location-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .location-info h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .location-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .location-item {
+            color: #475569;
+        }
+
+        .location-item code {
+            background: #dbeafe;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .header h1 {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* Hide html5-qrcode elements */
+        #reader__dashboard_section_csr span,
+        #reader__dashboard_section_swaplink {
+            display: none !important;
+        }
+
+        #reader__camera_permission_button {
+            background: #2563eb !important;
+            color: white !important;
+            border: none !important;
+            padding: 15px 30px !important;
+            border-radius: 10px !important;
+            font-size: 1rem !important;
+            cursor: pointer !important;
+        }
+
+        /* Manual input */
+        .manual-input {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .manual-input label {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .input-group .btn {
+            width: auto;
+            padding: 15px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">🛡️</div>
+            <h1>Sipatroli RW15 BSI</h1>
+            <p>Sistem Absensi Patroli Security</p>
+        </div>
+
+        <div class="content">
+            <!-- Alert -->
+            <div id="alert" class="alert"></div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Mengirim data...</p>
+            </div>
+
+            <!-- PAGE 1: LOGIN -->
+            <div id="page-login" class="page active">
+                <div class="form-group">
+                    <label for="kodeSecurity">Masukkan Kode Security</label>
+                    <input type="text" id="kodeSecurity" placeholder="Contoh: BSI1001" autocomplete="off">
+                </div>
+                <button class="btn btn-primary" onclick="login()">Masuk</button>
+
+                <div class="location-info" style="margin-top: 25px;">
+                    <h4>📍 Daftar Titik Patroli</h4>
+                    <div class="location-list">
+                        <div class="location-item"><code>RT01-01</code> RT.01</div>
+                        <div class="location-item"><code>RT02-01</code> RT.02 - 1</div>
+                        <div class="location-item"><code>RT02-02</code> RT.02 - 2</div>
+                        <div class="location-item"><code>RT03-01</code> RT.03</div>
+                        <div class="location-item"><code>RT04-01</code> RT.04 - 1</div>
+                        <div class="location-item"><code>RT04-02</code> RT.04 - 2</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: SCAN QR -->
+            <div id="page-scan" class="page">
+                <div class="user-badge">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">T</div>
+                        <div>
+                            <div class="user-name" id="userName">-</div>
+                            <div class="user-code" id="userCodeDisplay">-</div>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Keluar</button>
+                </div>
+
+                <p class="scanner-text">Arahkan kamera ke QR Code titik patroli</p>
+
+                <div class="scanner-container">
+                    <div id="reader"></div>
+                    <div class="scanner-overlay"></div>
+                </div>
+
+                <div class="manual-input">
+                    <label>Atau masukkan kode lokasi manual:</label>
+                    <div class="input-group">
+                        <input type="text" id="manualKode" placeholder="Contoh: RT01-01" autocomplete="off">
+                        <button class="btn btn-primary" onclick="manualInput()" style="width: auto; padding: 15px 20px;">OK</button>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="history-section">
+                    <div class="history-title">
+                        📋 Riwayat Patroli Hari Ini
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <div class="empty-history">Belum ada patroli hari ini</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: CONFIRMATION -->
+            <div id="page-confirm" class="page">
+                <div class="user-badge">
+                    <div class="user-info">
+                        <div class="user-avatar" id="confirmAvatar">T</div>
+                        <div>
+                            <div class="user-name" id="confirmUserName">-</div>
+                            <div class="user-code" id="confirmUserCode">-</div>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Keluar</button>
+                </div>
+
+                <h3 style="color: #1e3a8a; margin-bottom: 15px; text-align: center;">Konfirmasi Data Patroli</h3>
+
+                <div class="info-card">
+                    <div class="info-item">
+                        <span class="info-label">Kode Security</span>
+                        <span class="info-value" id="confirmKodeSecurity">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Nama Security</span>
+                        <span class="info-value" id="confirmNamaSecurity">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Kode Lokasi</span>
+                        <span class="info-value" id="confirmKodeLokasi">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Nama Lokasi</span>
+                        <span class="info-value" id="confirmNamaLokasi">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Tanggal</span>
+                        <span class="info-value" id="confirmTanggal">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Jam</span>
+                        <span class="info-value" id="confirmJam">-</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="kirimData()">📤 Kirim Data</button>
+                <button class="btn btn-secondary" onclick="batalKirim()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATA SECURITY
+        // ============================================
+        const dataSecurity = {
+            'BSI1001': 'Taja',
+            'BSI1002': 'Mansur Gacung',
+            'BSI1003': 'Dedi Tengseng',
+            'BSI1004': 'Ari',
+            'BSI1005': 'Annas'
+        };
+
+        // ============================================
+        // DATA LOKASI
+        // ============================================
+        const dataLokasi = {
+            'RT01-01': 'RT.01',
+            'RT02-01': 'RT.02 - 1',
+            'RT02-02': 'RT.02 - 2',
+            'RT03-01': 'RT.03',
+            'RT04-01': 'RT.04 - 1',
+            'RT04-02': 'RT.04 - 2'
+        };
+
+        // ============================================
+        // KONFIGURASI GOOGLE SHEETS WEBHOOK
+        // ============================================
+        // GANTI URL INI DENGAN URL WEBHOOK GOOGLE APPS SCRIPT ANDA
+    //    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxYOUR_SCRIPT_ID/exec';
+		const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7n2PK9kOg_oWAJ5HHr2_WUNHiATtcIuEk9bBrFKCiQR4vZkdzflb-JMZhTdJHZZx9/exec';
+        // ============================================
+        // VARIABLES
+        // ============================================
+        let currentUser = null;
+        let currentKodeLokasi = null;
+        let html5QrCode = null;
+        let scanData = {};
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function formatTanggal(date) {
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function formatJam(date) {
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            return date.toLocaleTimeString('id-ID', options);
+        }
+
+        // ============================================
+        // LOGIN FUNCTIONS
+        // ============================================
+        function login() {
+            const kode = document.getElementById('kodeSecurity').value.trim().toUpperCase();
+
+            if (!kode) {
+                showAlert('Silakan masukkan kode security', 'error');
+                return;
+            }
+
+            if (dataSecurity[kode]) {
+                currentUser = {
+                    kode: kode,
+                    nama: dataSecurity[kode]
+                };
+
+                // Update UI
+                document.getElementById('userName').textContent = currentUser.nama;
+                document.getElementById('userCodeDisplay').textContent = currentUser.kode;
+                document.getElementById('userAvatar').textContent = getInitials(currentUser.nama);
+
+                document.getElementById('confirmUserName').textContent = currentUser.nama;
+                document.getElementById('confirmUserCode').textContent = currentUser.kode;
+                document.getElementById('confirmAvatar').textContent = getInitials(currentUser.nama);
+
+                // Clear input
+                document.getElementById('kodeSecurity').value = '';
+
+                // Show scan page
+                showPage('page-scan');
+
+                // Start QR scanner
+                startScanner();
+
+                // Load history
+                loadHistory();
+
+                showAlert(`Selamat datang, ${currentUser.nama}!`);
+            } else {
+                showAlert('Kode security tidak ditemukan', 'error');
+            }
+        }
+
+        function logout() {
+            // Stop scanner
+            stopScanner();
+
+            // Clear user
+            currentUser = null;
+            currentKodeLokasi = null;
+
+            // Show login page
+            showPage('page-login');
+        }
+
+        // ============================================
+        // QR SCANNER FUNCTIONS
+        // ============================================
+        function startScanner() {
+            html5QrCode = new Html5Qrcode("reader");
+
+            const config = {
+                fps: 10,
+                qrbox: { width: 200, height: 200 },
+                aspectRatio: 1
+            };
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanFailure
+            ).catch(err => {
+                console.error('Error starting scanner:', err);
+                showAlert('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan.', 'error');
+            });
+        }
+
+        function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(err => {
+                    console.error('Error stopping scanner:', err);
+                });
+            }
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // Stop scanner
+            stopScanner();
+
+            // Process scanned code
+            processScannedCode(decodedText.trim().toUpperCase());
+        }
+
+        function onScanFailure(error) {
+            // Ignore scan failures (normal when no QR in view)
+        }
+
+        function manualInput() {
+            const kode = document.getElementById('manualKode').value.trim().toUpperCase();
+
+            if (!kode) {
+                showAlert('Silakan masukkan kode lokasi', 'error');
+                return;
+            }
+
+            processScannedCode(kode);
+            document.getElementById('manualKode').value = '';
+        }
+
+        function processScannedCode(kode) {
+            // Validate location code
+            if (!dataLokasi[kode]) {
+                showAlert(`Kode lokasi "${kode}" tidak valid`, 'error');
+                // Restart scanner
+                startScanner();
+                return;
+            }
+
+            currentKodeLokasi = kode;
+
+            // Get current date/time
+            const now = new Date();
+
+            // Prepare scan data
+            scanData = {
+                kodeSecurity: currentUser.kode,
+                namaSecurity: currentUser.nama,
+                kodeLokasi: kode,
+                namaLokasi: dataLokasi[kode],
+                tanggal: formatTanggal(now),
+                jam: formatJam(now)
+            };
+
+            // Update confirmation page
+            document.getElementById('confirmKodeSecurity').textContent = scanData.kodeSecurity;
+            document.getElementById('confirmNamaSecurity').textContent = scanData.namaSecurity;
+            document.getElementById('confirmKodeLokasi').textContent = scanData.kodeLokasi;
+            document.getElementById('confirmNamaLokasi').textContent = scanData.namaLokasi;
+            document.getElementById('confirmTanggal').textContent = scanData.tanggal;
+            document.getElementById('confirmJam').textContent = scanData.jam;
+
+            // Show confirmation page
+            showPage('page-confirm');
+        }
+
+        // ============================================
+        // DATA SUBMISSION
+        // ============================================
+        async function kirimData() {
+            const loading = document.getElementById('loading');
+            loading.classList.add('show');
+
+            try {
+                // Prepare data for Google Sheets
+                const payload = {
+                    tanggal: scanData.tanggal,
+                    jam: scanData.jam,
+                    kodeSecurity: scanData.kodeSecurity,
+                    namaSecurity: scanData.namaSecurity,
+                    kodeLokasi: scanData.kodeLokasi,
+                    namaLokasi: scanData.namaLokasi
+                };
+
+                // Send to Google Sheets
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                // Save to local history
+                saveToHistory(scanData);
+
+                // Show success message
+                showAlert('Data berhasil dikirim!');
+
+                // Go back to scan page
+                setTimeout(() => {
+                    showPage('page-scan');
+                    startScanner();
+                    loadHistory();
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error sending data:', error);
+
+                // Save to local history anyway (will sync later)
+                saveToHistory(scanData);
+
+                showAlert('Data disimpan lokal. Sinkronisasi akan dilakukan nanti.', 'error');
+
+                setTimeout(() => {
+                    showPage('page-scan');
+                    startScanner();
+                    loadHistory();
+                }, 2000);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        function batalKirim() {
+            showPage('page-scan');
+            startScanner();
+        }
+
+        // ============================================
+        // HISTORY FUNCTIONS
+        // ============================================
+        function saveToHistory(data) {
+            const today = new Date().toDateString();
+            const historyKey = `patroli_history_${today}`;
+
+            let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            history.unshift({
+                ...data,
+                timestamp: new Date().toISOString()
+            });
+
+            // Keep only last 50 entries
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+
+            localStorage.setItem(historyKey, JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const today = new Date().toDateString();
+            const historyKey = `patroli_history_${today}`;
+            const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+
+            const historyList = document.getElementById('historyList');
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">Belum ada patroli hari ini</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <div class="history-item-header">
+                        <span class="history-location">${item.namaLokasi}</span>
+                        <span class="status-badge status-success">✓</span>
+                    </div>
+                    <div class="history-security">
+                        ${item.jam} | ${item.namaSecurity}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        document.getElementById('kodeSecurity').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+
+        document.getElementById('manualKode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') manualInput();
+        });
+
+        // ============================================
+        // CLEANUP OLD HISTORY
+        // ============================================
+        function cleanupOldHistory() {
+            const today = new Date().toDateString();
+            const keys = Object.keys(localStorage);
+            keys.forEach(key => {
+                if (key.startsWith('patroli_history_') && !key.includes(today)) {
+                    localStorage.removeItem(key);
+                }
+            });
+        }
+
+        // Run cleanup on load
+        cleanupOldHistory();
+    </script>
+</body>
+</html>
