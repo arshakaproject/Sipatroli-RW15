@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Sipatroli RW15</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .qr-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .qr-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+        }
+
+        .qr-code {
+            margin: 15px auto;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .qr-code img {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .location-code {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 5px;
+        }
+
+        .location-name {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .btn-download {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #1d4ed8;
+        }
+
+        .print-section {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .btn-print {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-print:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .header {
+                background: #1e3a8a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .info-box,
+            .print-section,
+            .btn-download {
+                display: none;
+            }
+
+            .qr-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .qr-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 2px solid #000;
+            }
+        }
+
+        .instruction {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .instruction h4 {
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .instruction ol {
+            color: #78350f;
+            padding-left: 20px;
+        }
+
+        .instruction li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖨️ QR Code Generator</h1>
+            <p>Sipatroli RW15 BSI - Titik Patroli Security</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>📍 Daftar Titik Patroli</h3>
+                <p>Cetak QR Code berikut dan tempelkan di setiap titik patroli. Security akan scan QR Code ini saat melakukan patroli.</p>
+            </div>
+
+            <div class="instruction">
+                <h4>📋 Cara Cetak:</h4>
+                <ol>
+                    <li>Klik tombol "Download" untuk menyimpan QR Code satu per satu, atau</li>
+                    <li>Klik tombol "Print Semua QR Code" untuk mencetak semua sekaligus</li>
+                    <li>Tempelkan QR Code di lokasi yang sesuai</li>
+                    <li>Pastikan QR Code terlindungi dari cuaca (laminating/dalam plastik)</li>
+                </ol>
+            </div>
+
+            <div class="qr-grid" id="qrGrid">
+                <!-- QR Codes will be generated here -->
+            </div>
+
+            <div class="print-section">
+                <button class="btn-print" onclick="window.print()">🖨️ Print Semua QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Lokasi
+        const lokasiData = [
+            { kode: 'RT01-01', nama: 'RT.01' },
+            { kode: 'RT02-01', nama: 'RT.02 - 1' },
+            { kode: 'RT02-02', nama: 'RT.02 - 2' },
+            { kode: 'RT03-01', nama: 'RT.03' },
+            { kode: 'RT04-01', nama: 'RT.04 - 1' },
+            { kode: 'RT04-02', nama: 'RT.04 - 2' }
+        ];
+
+        // Generate QR Codes
+        function generateQRCodes() {
+            const qrGrid = document.getElementById('qrGrid');
+
+            lokasiData.forEach((lokasi, index) => {
+                const card = document.createElement('div');
+                card.className = 'qr-card';
+
+                const qrId = `qrcode-${index}`;
+
+                card.innerHTML = `
+                    <div class="location-code">${lokasi.kode}</div>
+                    <div class="location-name">${lokasi.nama}</div>
+                    <div class="qr-code" id="${qrId}"></div>
+                    <button class="btn-download" onclick="downloadQR('${qrId}', '${lokasi.kode}')">
+                        💾 Download
+                    </button>
+                `;
+
+                qrGrid.appendChild(card);
+
+                // Generate QR Code
+                new QRCode(document.getElementById(qrId), {
+                    text: lokasi.kode,
+                    width: 150,
+                    height: 150,
+                    colorDark: '#1e3a8a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            });
+        }
+
+        // Download QR Code
+        function downloadQR(qrId, kode) {
+            const qrElement = document.getElementById(qrId);
+            const img = qrElement.querySelector('img');
+
+            if (img) {
+                const link = document.createElement('a');
+                link.href = img.src;
+                link.download = `QR-${kode}.png`;
+                link.click();
+            }
+        }
+
+        // Initialize
+        generateQRCodes();
+    </script>
+</body>
+</html>
